@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ema — Generative Workflow Engine™</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F8FC;--s1:#fff;--s2:#F2F4FA;--s3:#E8ECF5;
+  --border:#E2E7F0;--border2:#C8D0E0;
+  --text:#0F1523;--t2:#4A5568;--t3:#9AA5BE;
+  --ema:#5B4FE8;--ema2:#4338CA;--ema-dim:#F0EFFE;--ema-b:#C4BBF8;
+  --green:#16A34A;--gd:#F0FDF4;--gb:#BBF7D0;
+  --red:#DC2626;--rd:#FEF2F2;--rb:#FECACA;
+  --amber:#D97706;--ad:#FFFBEB;--ab:#FDE68A;
+  --blue:#2563EB;--bd:#EFF6FF;--bb:#BFDBFE;
+  --teal:#0891B2;--td2:#ECFEFF;--tb:#A5F3FC;
+  --purple:#7C3AED;--pd:#F5F3FF;--pb:#DDD6FE;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --r:10px;--rsm:6px;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{height:52px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:0;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.logo{display:flex;align-items:center;gap:9px;margin-right:32px;cursor:pointer;}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,#5B4FE8,#7C3AED);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.logo-text{font-size:18px;font-weight:700;letter-spacing:-0.5px;}
+.logo-tm{font-size:9px;vertical-align:super;color:var(--t3);margin-left:1px;}
+.nav{display:flex;}
+.navbtn{padding:0 14px;height:52px;font-size:13.5px;color:var(--t2);cursor:pointer;background:none;border:none;font-family:var(--sans);transition:color 0.1s;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.navbtn:hover{color:var(--ema);}
+.navbtn.on{color:var(--ema);font-weight:500;border-bottom:2px solid var(--ema);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.tag{padding:3px 9px;border-radius:4px;font-size:11px;font-family:var(--mono);font-weight:600;}
+.tag-live{background:var(--gd);color:var(--green);border:1px solid var(--gb);}
+.tag-fusion{background:var(--ema-dim);color:var(--ema);border:1px solid var(--ema-b);}
+.btn{padding:7px 16px;border-radius:var(--rsm);font-size:13px;font-family:var(--sans);font-weight:500;cursor:pointer;transition:all 0.12s;}
+.btn-out{background:transparent;border:1.5px solid var(--ema);color:var(--ema);}
+.btn-out:hover{background:var(--ema-dim);}
+.btn-solid{background:var(--ema);border:none;color:#fff;}
+.btn-solid:hover{background:var(--ema2);}
+
+/* MAIN LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sb-org{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;cursor:pointer;}
+.sb-org:hover{background:var(--s2);}
+.sb-org-icon{width:32px;height:32px;background:linear-gradient(135deg,#5B4FE8,#06B6D4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-org-name{font-size:13px;font-weight:600;}
+.sb-org-plan{font-size:10.5px;color:var(--t3);font-family:var(--mono);}
+.sb-sec{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.1em;color:var(--t3);padding:10px 14px 3px;margin-top:4px;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--rsm);font-size:13px;color:var(--t2);cursor:pointer;background:none;border:none;width:calc(100% - 8px);margin:1px 4px;text-align:left;font-family:var(--sans);transition:all 0.1s;}
+.sb-item:hover{background:var(--s2);color:var(--text);}
+.sb-item.on{background:var(--ema-dim);color:var(--ema);font-weight:500;}
+.sb-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.sb-ct{margin-left:auto;font-family:var(--mono);font-size:9.5px;background:var(--s3);padding:1px 6px;border-radius:3px;color:var(--t3);}
+.sb-item.on .sb-ct{background:var(--ema-dim);color:var(--ema);}
+.sb-pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;margin-left:auto;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.attr{margin:auto 10px 10px;padding:10px 11px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);font-size:11px;color:var(--t3);line-height:1.7;}
+.attr a{color:var(--ema);text-decoration:none;}
+.attr strong{color:var(--t2);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* PAGE SYSTEM */
+.page{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.page.on{display:flex;}
+
+/* BUILDER PAGE */
+.builder-layout{display:flex;flex:1;overflow:hidden;}
+
+/* BUILDER LEFT: CONFIGURATION */
+.builder-left{width:380px;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;background:var(--s1);}
+.bl-hd{padding:14px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.bl-title{font-size:15px;font-weight:600;letter-spacing:-0.2px;margin-bottom:2px;}
+.bl-sub{font-size:12px;color:var(--t2);}
+.form-sec{padding:14px 16px;border-bottom:1px solid var(--border);}
+.fs-title{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:8px;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:4px;}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border2);border-radius:var(--rsm);padding:7px 10px;font-size:13px;font-family:var(--sans);background:var(--s1);color:var(--text);outline:none;transition:border-color 0.15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ema-b);box-shadow:0 0 0 3px rgba(91,79,232,0.08);}
+.field select option{background:var(--s1);}
+.field textarea{resize:none;line-height:1.6;}
+.field-hint{font-size:11px;color:var(--t3);margin-top:3px;}
+
+/* INTEGRATION GRID */
+.int-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.int-chip{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:var(--rsm);border:1px solid var(--border);background:var(--s1);cursor:pointer;font-size:12px;color:var(--t2);transition:all 0.12s;font-family:var(--sans);}
+.int-chip:hover{border-color:var(--ema-b);color:var(--ema);}
+.int-chip.on{border-color:var(--ema);background:var(--ema-dim);color:var(--ema);font-weight:500;}
+.int-icon{font-size:14px;width:16px;text-align:center;flex-shrink:0;}
+
+/* BUILD BUTTON */
+.build-btn-wrap{padding:14px 16px;flex-shrink:0;}
+.build-btn{width:100%;padding:11px;border-radius:var(--r);background:linear-gradient(135deg,#5B4FE8,#7C3AED);border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;letter-spacing:-0.2px;}
+.build-btn:hover{background:linear-gradient(135deg,#4338CA,#6D28D9);transform:translateY(-1px);}
+.build-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* BUILDER RIGHT: VISUAL OUTPUT */
+.builder-right{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* AGENT MESH CANVAS */
+.mesh-canvas{flex:1;overflow-y:auto;padding:16px;}
+.mesh-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--t3);gap:12px;}
+.mesh-empty-icon{font-size:48px;opacity:0.3;}
+.mesh-empty-text{font-size:14px;text-align:center;max-width:280px;line-height:1.7;}
+
+/* AGENT MESH DISPLAY */
+.mesh-header{background:linear-gradient(135deg,var(--ema-dim),var(--pd));border:1px solid var(--ema-b);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;}
+.mh-name{font-size:18px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;}
+.mh-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.mh-tag{padding:3px 8px;border-radius:3px;font-size:10.5px;font-family:var(--mono);font-weight:600;}
+.t-ema{background:var(--ema-dim);color:var(--ema);border:1px solid var(--ema-b);}
+.t-g{background:var(--gd);color:var(--green);border:1px solid var(--gb);}
+.t-b{background:var(--bd);color:var(--blue);border:1px solid var(--bb);}
+.t-p{background:var(--pd);color:var(--purple);border:1px solid var(--pb);}
+.t-t{background:var(--td2);color:var(--teal);border:1px solid var(--tb);}
+.t-a{background:var(--ad);color:var(--amber);border:1px solid var(--ab);}
+
+/* AGENT STEPS */
+.agent-flow{display:flex;flex-direction:column;gap:0;}
+.agent-step{display:flex;align-items:stretch;gap:0;}
+.as-connector{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0;}
+.asc-dot{width:12px;height:12px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:14px;}
+.asc-line{width:2px;flex:1;margin:2px 0;}
+.as-card{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;margin:4px 0;margin-left:8px;transition:all 0.2s;cursor:pointer;}
+.as-card:hover{border-color:var(--ema-b);box-shadow:0 2px 8px rgba(91,79,232,0.1);}
+.as-card.active{border-color:var(--ema);box-shadow:0 0 0 3px rgba(91,79,232,0.1);}
+.as-card.running{border-color:var(--amber);background:var(--ad);}
+.as-card.done{border-color:var(--green);background:var(--gd);}
+.as-card.error{border-color:var(--red);background:var(--rd);}
+.as-hd{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.as-num{font-family:var(--mono);font-size:10px;color:var(--t3);min-width:20px;}
+.as-name{font-size:13px;font-weight:600;flex:1;}
+.as-model{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:3px;background:var(--ema-dim);color:var(--ema);border:1px solid var(--ema-b);}
+.as-body{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--t2);}
+.as-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.as-tag{font-size:10px;padding:1px 6px;border-radius:3px;font-family:var(--mono);}
+.as-output{margin-top:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);padding:8px 10px;font-family:var(--mono);font-size:10.5px;color:var(--t2);line-height:1.7;display:none;}
+.as-output.show{display:block;}
+.as-io{font-size:11px;color:var(--t3);}
+.as-io span{color:var(--ema);}
+
+/* EXECUTION PANEL */
+.exec-panel{width:360px;border-left:1px solid var(--border);background:var(--s1);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.ep-hd{padding:11px 14px;border-bottom:1px solid var(--border);background:var(--s2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ep-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.ep-live{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--green);background:var(--gd);padding:2px 7px;border-radius:3px;border:1px solid var(--gb);}
+.ep-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite;}
+
+/* TEST FORM */
+.test-form{padding:11px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.tf-label{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:5px;}
+.tf-input{width:100%;border:1px solid var(--border2);border-radius:var(--rsm);padding:7px 10px;font-size:12.5px;font-family:var(--sans);background:var(--s1);outline:none;resize:none;line-height:1.5;}
+.tf-input:focus{border-color:var(--ema-b);}
+.test-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.tc{padding:3px 8px;border-radius:3px;font-size:10.5px;background:var(--s2);border:1px solid var(--border);color:var(--t2);cursor:pointer;font-family:var(--sans);}
+.tc:hover{border-color:var(--ema-b);color:var(--ema);}
+.run-btn{width:100%;padding:8px;border-radius:var(--rsm);background:var(--ema);border:none;color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--sans);margin-top:7px;transition:background 0.12s;}
+.run-btn:hover{background:var(--ema2);}
+.run-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* EXECUTION LOG */
+.exec-log{flex:1;overflow-y:auto;padding:10px 14px;}
+.exec-empty{text-align:center;padding:20px;font-size:12px;color:var(--t3);font-style:italic;}
+
+/* EXEC STEP CARDS */
+.es{background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;margin-bottom:7px;animation:fadeUp 0.18s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.es-hd{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--s2);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--t2);}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.dg{background:var(--green)}.db{background:var(--blue)}.de{background:var(--ema)}.da{background:var(--amber)}.dr{background:var(--red)}.dt{background:var(--teal)}.dp{background:var(--purple)}
+.d-blink{animation:blink 0.9s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+.es-body{padding:8px 10px;}
+.kv{display:flex;align-items:center;gap:6px;padding:3px 7px;background:var(--bg);border:1px solid var(--border);border-radius:3px;font-size:10.5px;margin-top:3px;}
+.kl{color:var(--t3);font-family:var(--mono);font-size:9.5px;min-width:80px;}
+.kv-val{color:var(--text);font-weight:500;font-size:10.5px;}
+.badge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:3px;white-space:nowrap;}
+.bg{background:var(--gd);color:var(--green);border:1px solid var(--gb);}
+.bb2{background:var(--bd);color:var(--blue);border:1px solid var(--bb);}
+.ba{background:var(--ad);color:var(--amber);border:1px solid var(--ab);}
+.be{background:var(--ema-dim);color:var(--ema);border:1px solid var(--ema-b);}
+.bt{background:var(--td2);color:var(--teal);border:1px solid var(--tb);}
+
+/* OUTCOME */
+.outcome{background:var(--gd);border:1px solid var(--gb);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;animation:fadeUp 0.2s ease both;}
+.oc-title{font-size:10.5px;font-family:var(--mono);color:var(--green);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.oc-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.oc-item .ol{font-size:9.5px;font-family:var(--mono);color:var(--t3);margin-bottom:1px;}
+.oc-item .ov{font-size:12.5px;font-weight:600;}
+
+/* TYPING */
+.typing{background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 11px;display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10.5px;color:var(--t3);margin-bottom:7px;}
+.td3{width:4px;height:4px;border-radius:50%;background:var(--t3);animation:tdot 1.1s infinite;}
+.td3:nth-child(2){animation-delay:.18s}.td3:nth-child(3){animation-delay:.36s}
+@keyframes tdot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* METRICS PAGE */
+.metrics-page{flex:1;overflow-y:auto;padding:20px;}
+.mp-title{font-size:18px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px;}
+.mp-sub{font-size:13px;color:var(--t2);margin-bottom:18px;}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.mg-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;}
+.mg-lbl{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:4px;}
+.mg-val{font-size:26px;font-weight:700;letter-spacing:-1px;}
+.mg-sub{font-size:11.5px;color:var(--t2);margin-top:3px;}
+.emp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.emp-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;cursor:pointer;transition:all 0.15s;}
+.emp-card:hover{border-color:var(--ema-b);box-shadow:0 2px 8px rgba(91,79,232,0.1);}
+.ec-name{font-size:13.5px;font-weight:600;margin-bottom:3px;}
+.ec-dept{font-size:11.5px;color:var(--t2);margin-bottom:8px;}
+.ec-stats{display:flex;gap:10px;}
+.ec-stat{font-size:11px;font-family:var(--mono);}
+.ec-status{display:flex;align-items:center;gap:5px;font-size:11px;margin-top:7px;}
+.status-dot{width:6px;height:6px;border-radius:50%;}
+
+/* AGENT LIBRARY PAGE */
+.library-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:20px;}
+.lib-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;}
+.lc-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.lc-cat{font-size:10.5px;font-family:var(--mono);color:var(--t3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.07em;}
+.lc-desc{font-size:11.5px;color:var(--t2);line-height:1.6;}
+.lc-model{margin-top:7px;font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:3px;display:inline-block;}
+
+/* SECURITY PAGE */
+.sec-page{flex:1;overflow-y:auto;padding:20px;}
+.sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+.sec-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;}
+.sc-title{font-size:13.5px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:7px;}
+.sc-sub{font-size:12px;color:var(--t2);line-height:1.6;}
+.sc-items{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+.sci{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);}
+.sci-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;}
+
+/* BOTTOM BAR (metrics) */
+.bottom-bar{height:36px;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:0;background:var(--s1);flex-shrink:0;}
+.bb-stat{padding:0 14px;font-size:11.5px;border-right:1px solid var(--border);display:flex;align-items:center;gap:6px;color:var(--t2);}
+.bb-stat:first-child{padding-left:0;}
+.bb-stat:last-child{border-right:none;}
+.bb-val{font-family:var(--mono);font-weight:600;color:var(--text);}
+.bb-live{display:flex;align-items:center;gap:4px;margin-left:auto;}
+
+/* toast */
+#toast{position:fixed;bottom:16px;right:16px;background:var(--text);color:#fff;padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none;z-index:999;}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo" onclick="showToast('Ema — Universal AI Employee Platform')">
+    <div class="logo-mark">E</div>
+    <span class="logo-text">ema<span class="logo-tm">™</span></span>
+  </div>
+  <div class="nav">
+    <button class="navbtn on" id="nb-builder" onclick="showPage('builder',this)">GWE™ Builder</button>
+    <button class="navbtn" id="nb-employees" onclick="showPage('employees',this)">AI Employees</button>
+    <button class="navbtn" id="nb-library" onclick="showPage('library',this)">Agent Library</button>
+    <button class="navbtn" id="nb-security" onclick="showPage('security',this)">Trust & Security</button>
+  </div>
+  <div class="nav-right">
+    <span class="tag tag-fusion">EmaFusion™ · 100+ models</span>
+    <span class="tag tag-live">● 3 employees active</span>
+    <button class="btn btn-out">Log in</button>
+    <button class="btn btn-solid" onclick="showToast('Hire Ema — Starting enterprise onboarding')">Hire Ema</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-org">
+      <div class="sb-org-icon">AC</div>
+      <div>
+        <div class="sb-org-name">Acme Corp</div>
+        <div class="sb-org-plan">Enterprise Cloud</div>
+      </div>
+    </div>
+
+    <div class="sb-sec">Build</div>
+    <button class="sb-item on" onclick="showPage('builder',null)"><span class="sb-ic">⚡</span> GWE™ Builder</button>
+    <button class="sb-item" onclick="showPage('library',null)"><span class="sb-ic">📦</span> Agent Library <span class="sb-ct">100+</span></button>
+    <button class="sb-item" onclick="showToast('Opening Workflow Templates')"><span class="sb-ic">📋</span> Templates <span class="sb-ct">47</span></button>
+
+    <div class="sb-sec">Deploy</div>
+    <button class="sb-item" onclick="showPage('employees',null)"><span class="sb-ic">👤</span> AI Employees <div class="sb-pulse"></div></button>
+    <button class="sb-item" onclick="showToast('Opening Integrations')"><span class="sb-ic">🔗</span> Integrations <span class="sb-ct">200+</span></button>
+    <button class="sb-item" onclick="showToast('Opening MCP Servers')"><span class="sb-ic">🌐</span> MCP Servers</button>
+
+    <div class="sb-sec">Monitor</div>
+    <button class="sb-item" onclick="showToast('Opening Agent Runs')"><span class="sb-ic">📊</span> Agent Runs <span class="sb-ct">1,284</span></button>
+    <button class="sb-item" onclick="showToast('Opening Audit Log')"><span class="sb-ic">🔍</span> Audit Log</button>
+    <button class="sb-item" onclick="showToast('Opening Analytics')"><span class="sb-ic">📈</span> Analytics</button>
+
+    <div class="sb-sec">Security</div>
+    <button class="sb-item" onclick="showPage('security',null)"><span class="sb-ic">🛡</span> Trust & Security</button>
+    <button class="sb-item" onclick="showToast('Opening Governance')"><span class="sb-ic">⚖</span> Governance</button>
+    <button class="sb-item" onclick="showToast('Opening PII Settings')"><span class="sb-ic">🔒</span> PII Redaction</button>
+
+    <div class="attr">
+      Built by <strong>Shreyash Janbandhu</strong><br>
+      M.Tech · IIIT Allahabad '26<br>
+      Python + LangChain + GCP<br>
+      <a href="https://github.com/shreyash200120" target="_blank">github.com/shreyash200120</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ── PAGE: GWE BUILDER ── -->
+    <div class="page on" id="page-builder">
+      <div class="builder-layout">
+
+        <!-- LEFT: CONFIG FORM -->
+        <div class="builder-left">
+          <div class="bl-hd">
+            <div class="bl-title">Build an AI Employee</div>
+            <div class="bl-sub">Describe your problem — GWE™ auto-generates the agent mesh, recruits agents, and connects integrations.</div>
+          </div>
+
+          <div class="form-sec">
+            <div class="fs-title">1. Define the Role</div>
+            <div class="field">
+              <label>Role / Job Title</label>
+              <input id="f-role" placeholder="e.g. HR Operations Manager" value="HR Operations Manager">
+            </div>
+            <div class="field">
+              <label>Department</label>
+              <select id="f-dept">
+                <option value="HR">HR</option>
+                <option value="Finance">Finance</option>
+                <option value="IT">IT / Helpdesk</option>
+                <option value="Sales">Sales</option>
+                <option value="Legal">Legal</option>
+                <option value="CustomerSupport">Customer Support</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Business Problem</label>
+              <textarea id="f-problem" rows="3" placeholder="Describe what workflow you want to automate...">Automate end-to-end employee leave request processing — from intake to calendar blocking — without any manual intervention.</textarea>
+              <div class="field-hint">GWE™ will auto-generate the optimal agent mesh for this problem.</div>
+            </div>
+          </div>
+
+          <div class="form-sec">
+            <div class="fs-title">2. Connect Enterprise Apps</div>
+            <div class="int-grid" id="int-grid">
+              <div class="int-chip on" data-int="Workday" onclick="toggleInt(this)"><span class="int-icon">🏢</span>Workday</div>
+              <div class="int-chip on" data-int="Slack" onclick="toggleInt(this)"><span class="int-icon">💬</span>Slack</div>
+              <div class="int-chip on" data-int="Google Calendar" onclick="toggleInt(this)"><span class="int-icon">📅</span>Google Calendar</div>
+              <div class="int-chip" data-int="ServiceNow" onclick="toggleInt(this)"><span class="int-icon">🎟</span>ServiceNow</div>
+              <div class="int-chip" data-int="SAP" onclick="toggleInt(this)"><span class="int-icon">⚙</span>SAP</div>
+              <div class="int-chip" data-int="Salesforce" onclick="toggleInt(this)"><span class="int-icon">☁</span>Salesforce</div>
+              <div class="int-chip" data-int="Zendesk" onclick="toggleInt(this)"><span class="int-icon">🎧</span>Zendesk</div>
+              <div class="int-chip" data-int="Jira" onclick="toggleInt(this)"><span class="int-icon">📌</span>Jira</div>
+              <div class="int-chip" data-int="Oracle HCM" onclick="toggleInt(this)"><span class="int-icon">🔵</span>Oracle HCM</div>
+              <div class="int-chip" data-int="SharePoint" onclick="toggleInt(this)"><span class="int-icon">📄</span>SharePoint</div>
+            </div>
+          </div>
+
+          <div class="form-sec">
+            <div class="fs-title">3. Security & Deployment</div>
+            <div class="field">
+              <label>Deployment Mode</label>
+              <select id="f-deploy">
+                <option value="enterprise">Enterprise Cloud (Single Tenant)</option>
+                <option value="saas">Ema SaaS Cloud (Multi Tenant)</option>
+                <option value="onprem">On-Premise (Customer Hosted)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>EmaFusion™ Model Strategy</label>
+              <select id="f-fusion">
+                <option>Auto (EmaFusion™ selects best model per step)</option>
+                <option>GPT-4o Primary</option>
+                <option>Claude 3.5 Primary</option>
+                <option>Custom + EmaFusion™ blend</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2);">
+              <input type="checkbox" checked id="f-pii"> PII Redaction enabled
+              <input type="checkbox" checked style="margin-left:8px;" id="f-audit"> Audit logging
+              <input type="checkbox" checked style="margin-left:8px;" id="f-hil"> Human-in-loop approvals
+            </div>
+          </div>
+
+          <div class="build-btn-wrap">
+            <button class="build-btn" id="build-btn" onclick="buildEmployee()">
+              <span>⚡</span> Build AI Employee with GWE™
+            </button>
+          </div>
+        </div>
+
+        <!-- CENTRE: AGENT MESH CANVAS -->
+        <div class="builder-right">
+          <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--s2);flex-shrink:0;">
+            <span style="font-size:13px;font-weight:500;">Agent Mesh Canvas</span>
+            <div style="display:flex;gap:7px;">
+              <span id="mesh-status" class="tag t-a">Awaiting build...</span>
+              <button class="btn btn-out" style="font-size:11.5px;padding:4px 10px;" onclick="resetBuilder()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="mesh-canvas" id="mesh-canvas">
+            <div class="mesh-empty">
+              <div class="mesh-empty-icon">⚡</div>
+              <div style="font-size:20px;font-weight:700;color:var(--t2);margin-bottom:4px;">Generative Workflow Engine™</div>
+              <div class="mesh-empty-text">Configure your AI Employee on the left and click <strong>Build</strong> — GWE™ will auto-generate the agent mesh, recruit specialized agents, and connect your enterprise integrations.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: EXECUTION PANEL -->
+        <div class="exec-panel">
+          <div class="ep-hd">
+            <div class="ep-title">
+              Run AI Employee
+              <div class="ep-live"><div class="ep-dot"></div>live</div>
+            </div>
+            <button class="btn btn-out" style="font-size:11px;padding:3px 8px;" onclick="resetExec()">↺</button>
+          </div>
+
+          <div class="test-form">
+            <div class="tf-label">Test Query</div>
+            <textarea class="tf-input" id="test-query" rows="3" placeholder="Describe a task for the AI Employee to execute...">I need to apply for 2 days casual leave from April 15-16 for a family function.</textarea>
+            <div class="test-chips" id="test-chips">
+              <span class="tc" onclick="setQuery('Apply for 3 days sick leave next week')">Sick leave</span>
+              <span class="tc" onclick="setQuery('Process invoice INV-2024-8821 from Acme Corp for ₹1,42,500')">Invoice</span>
+              <span class="tc" onclick="setQuery('Create IT ticket for VPN access issue — cannot connect since morning')">IT ticket</span>
+              <span class="tc" onclick="setQuery('Schedule meeting with sales team for Q2 pipeline review')">Meeting</span>
+            </div>
+            <button class="run-btn" id="run-btn" onclick="runEmployee()" disabled>▶ Execute AI Employee</button>
+          </div>
+
+          <div class="exec-log" id="exec-log">
+            <div class="exec-empty" id="exec-empty">Build an AI Employee first, then execute a query to see the agent mesh run in real time.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PAGE: AI EMPLOYEES ── -->
+    <div class="page" id="page-employees">
+      <div class="metrics-page">
+        <div class="mp-title">AI Employees — Acme Corp</div>
+        <div class="mp-sub">Active AI Employees deployed via GWE™ across your organization · EmaFusion™ powered</div>
+        <div class="metrics-grid">
+          <div class="mg-card"><div class="mg-lbl">Total Employees</div><div class="mg-val" style="color:var(--ema);">3</div><div class="mg-sub">Active · 1 building</div></div>
+          <div class="mg-card"><div class="mg-lbl">Tasks automated</div><div class="mg-val">1,284</div><div class="mg-sub">Last 30 days</div></div>
+          <div class="mg-card"><div class="mg-lbl">Automation Rate</div><div class="mg-val" style="color:var(--green);">87%</div><div class="mg-sub">Zero human touch</div></div>
+          <div class="mg-card"><div class="mg-lbl">Avg CSAT</div><div class="mg-val" style="color:var(--green);">4.8/5</div><div class="mg-sub">Employee satisfaction</div></div>
+        </div>
+        <div class="emp-grid" id="emp-grid">
+          <div class="emp-card" onclick="showToast('Opening Ema HR Employee')">
+            <div class="ec-name">Ema HR AI Employee</div>
+            <div class="ec-dept">Human Resources · 8 agents</div>
+            <div class="ec-stats">
+              <span class="ec-stat" style="color:var(--green);">847 tasks</span>
+              <span class="ec-stat" style="color:var(--t3);">·</span>
+              <span class="ec-stat">87% automated</span>
+            </div>
+            <div class="ec-status"><div class="status-dot" style="background:var(--green);"></div><span style="font-size:11px;color:var(--green);">Active · EmaFusion™</span></div>
+          </div>
+          <div class="emp-card" onclick="showToast('Opening Ema Finance Employee')">
+            <div class="ec-name">Ema Finance AI Employee</div>
+            <div class="ec-dept">Finance · 8 agents</div>
+            <div class="ec-stats">
+              <span class="ec-stat" style="color:var(--green);">312 tasks</span>
+              <span class="ec-stat" style="color:var(--t3);">·</span>
+              <span class="ec-stat">91% automated</span>
+            </div>
+            <div class="ec-status"><div class="status-dot" style="background:var(--green);"></div><span style="font-size:11px;color:var(--green);">Active · EmaFusion™</span></div>
+          </div>
+          <div class="emp-card" onclick="showToast('Opening Ema IT Employee')">
+            <div class="ec-name">Ema IT AI Employee</div>
+            <div class="ec-dept">IT / Helpdesk · 8 agents</div>
+            <div class="ec-stats">
+              <span class="ec-stat" style="color:var(--green);">125 tasks</span>
+              <span class="ec-stat" style="color:var(--t3);">·</span>
+              <span class="ec-stat">78% automated</span>
+            </div>
+            <div class="ec-status"><div class="status-dot" style="background:var(--green);"></div><span style="font-size:11px;color:var(--green);">Active · EmaFusion™</span></div>
+          </div>
+          <div class="emp-card" style="border-style:dashed;cursor:pointer;" onclick="showPage('builder',null);showToast('Starting GWE™ Builder')">
+            <div style="text-align:center;padding:10px 0;">
+              <div style="font-size:28px;color:var(--t3);margin-bottom:6px;">+</div>
+              <div style="font-size:13px;font-weight:500;color:var(--t2);">Build New AI Employee</div>
+              <div style="font-size:11.5px;color:var(--t3);margin-top:3px;">via GWE™ Builder</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: AGENT LIBRARY ── -->
+    <div class="page" id="page-library">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--s1);">
+        <div style="font-size:16px;font-weight:700;margin-bottom:2px;">Agent Library</div>
+        <div style="font-size:12.5px;color:var(--t2);">100+ specialized agents · Select and combine to build any AI Employee</div>
+      </div>
+      <div class="library-grid" id="library-grid" style="overflow-y:auto;flex:1;"></div>
+    </div>
+
+    <!-- ── PAGE: SECURITY ── -->
+    <div class="page" id="page-security">
+      <div class="sec-page">
+        <div class="mp-title">Trust & Security</div>
+        <div class="mp-sub" style="margin-bottom:16px;">Enterprise-grade security, compliance, and data governance for every AI Employee deployment.</div>
+        <div class="sec-grid">
+          <div class="sec-card">
+            <div class="sc-title">🔒 PII Redaction</div>
+            <div class="sc-sub">Sensitive information is automatically redacted before passing to any public LLM. Supports 50+ PII types across GDPR and HIPAA requirements.</div>
+            <div class="sc-items">
+              <div class="sci"><div class="sci-dot"></div>Employee ID, SSN, NI Number masked</div>
+              <div class="sci"><div class="sci-dot"></div>Email, phone, address obfuscated</div>
+              <div class="sci"><div class="sci-dot"></div>Salary, bank details, DOB protected</div>
+              <div class="sci"><div class="sci-dot"></div>Custom field patterns configurable</div>
+            </div>
+          </div>
+          <div class="sec-card">
+            <div class="sc-title">🛡 Compliance Standards</div>
+            <div class="sc-sub">Ema meets all leading enterprise security certifications. Deployments can be configured per regional compliance requirements.</div>
+            <div class="sc-items">
+              <div class="sci"><div class="sci-dot"></div>SOC 2 Type II certified</div>
+              <div class="sci"><div class="sci-dot"></div>GDPR compliant · EU data residency</div>
+              <div class="sci"><div class="sci-dot"></div>HIPAA ready · Healthcare deployments</div>
+              <div class="sci"><div class="sci-dot"></div>ISO 27001 certified</div>
+            </div>
+          </div>
+          <div class="sec-card">
+            <div class="sc-title">📋 Audit Logging</div>
+            <div class="sc-sub">Every agent action, LLM call, and decision is immutably logged with full context. 7-year retention available for regulated industries.</div>
+            <div class="sc-items">
+              <div class="sci"><div class="sci-dot"></div>Immutable audit trail per transaction</div>
+              <div class="sci"><div class="sci-dot"></div>Full LLM call logging with redaction</div>
+              <div class="sci"><div class="sci-dot"></div>Human-in-loop decision capture</div>
+              <div class="sci"><div class="sci-dot"></div>SIEM integration (Splunk, Sentinel)</div>
+            </div>
+          </div>
+          <div class="sec-card">
+            <div class="sc-title">🌐 Deployment Options</div>
+            <div class="sc-sub">Three deployment modes — from quick SaaS onboarding to fully air-gapped on-premise deployments for government and regulated industries.</div>
+            <div class="sc-items">
+              <div class="sci"><div class="sci-dot"></div>Ema SaaS Cloud (multi-tenant)</div>
+              <div class="sci"><div class="sci-dot"></div>Enterprise Cloud (single-tenant)</div>
+              <div class="sci"><div class="sci-dot"></div>On-Premise (customer-hosted)</div>
+              <div class="sci"><div class="sci-dot"></div>Air-gapped (coming soon)</div>
+            </div>
+          </div>
+        </div>
+        <div class="sec-card" style="margin-bottom:12px;">
+          <div class="sc-title">⚡ EmaFusion™ Model Governance</div>
+          <div class="sc-sub" style="margin-bottom:8px;">EmaFusion™ routes each agent step to the optimal model from 100+ LLMs — but with enterprise controls. You decide which models are approved, which data can flow where, and which tasks require on-premise models only.</div>
+          <div id="security-model-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bb-stat"><span class="bb-val" id="bb-steps">0</span>&nbsp;agents built</div>
+  <div class="bb-stat"><span class="bb-val" id="bb-runs">0</span>&nbsp;runs</div>
+  <div class="bb-stat"><span class="bb-val" id="bb-latency">—</span>&nbsp;avg latency</div>
+  <div class="bb-stat"><span class="bb-val" id="bb-models">EmaFusion™</span></div>
+  <div class="bb-stat"><span class="bb-val" id="bb-pii">PII: ON</span></div>
+  <div class="bb-live">
+    <div style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;"></div>
+    <span style="font-size:11.5px;color:var(--green);font-family:var(--mono);">GWE™ ready</span>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let builtEmployee = null;
+let runCount = 0;
+
+function safeText(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderStaticGrids() {
+  const lib = document.getElementById('library-grid');
+  if (lib && !lib.dataset.rendered) {
+    const agents = [
+      {name:'intent_classifier',cat:'NLP',desc:'Classifies user intent with 97%+ accuracy across 50+ intent types.',model:'GPT-4o',col:'be'},
+      {name:'policy_retriever',cat:'RAG',desc:'Retrieves relevant policy documents using semantic search over enterprise knowledge base.',model:'Claude 3.5',col:'bb2'},
+      {name:'approval_router',cat:'Workflow',desc:'Routes approvals based on business rules, amount thresholds, and org hierarchy.',model:'Claude 3.5',col:'be'},
+      {name:'notification_dispatcher',cat:'Communication',desc:'Sends real-time notifications via Slack, email, SMS with templated messages.',model:'Gemini Flash',col:'bg'},
+      {name:'compliance_checker',cat:'Compliance',desc:'Validates against SOC2, GDPR, HIPAA and custom regulatory frameworks.',model:'Claude 3.5',col:'ba'},
+      {name:'document_parser',cat:'Document AI',desc:'Extracts structured data from PDFs, invoices, contracts with 99.7% accuracy.',model:'Claude 3.5',col:'bb2'},
+      {name:'escalation_manager',cat:'Operations',desc:'Detects SLA breaches and automatically escalates with full context transfer.',model:'GPT-4o',col:'ba'},
+      {name:'audit_logger',cat:'Security',desc:'Immutable audit logging with encryption, retention policies, and compliance export.',model:'Gemini Flash',col:'bg'},
+      {name:'duplicate_detector',cat:'Data Quality',desc:'High-speed semantic deduplication across millions of records.',model:'Gemini Pro',col:'bt'},
+      {name:'crm_updater',cat:'Integration',desc:'Bi-directional Salesforce, HubSpot, Zoho CRM sync with conflict resolution.',model:'Gemini Flash',col:'bg'},
+      {name:'sentiment_analyzer',cat:'NLP',desc:'Real-time sentiment and emotion detection for customer and employee communications.',model:'Gemini Pro',col:'bt'},
+      {name:'knowledge_base_searcher',cat:'RAG',desc:'Hybrid dense+sparse retrieval over enterprise wikis, Confluence, SharePoint.',model:'Claude 3.5',col:'bb2'},
+    ];
+    lib.innerHTML = agents.map(a => `
+      <div class="lib-card">
+        <div class="lc-name">${safeText(a.name)}</div>
+        <div class="lc-cat">${safeText(a.cat)}</div>
+        <div class="lc-desc">${safeText(a.desc)}</div>
+        <span class="lc-model ${safeText(a.col)}">${safeText(a.model)}</span>
+      </div>
+    `).join('');
+    lib.dataset.rendered = '1';
+  }
+
+  const sg = document.getElementById('security-model-grid');
+  if (sg && !sg.dataset.rendered) {
+    const models = ['GPT-4o','Claude 3.5','Gemini Pro','Gemini Flash','GPT-4 Turbo','Mistral Large','DeepSeek V3','Custom Model'];
+    sg.innerHTML = models.map(m => `
+      <div style="padding:6px 10px;background:var(--ema-dim);border:1px solid var(--ema-b);border-radius:var(--rsm);font-size:11.5px;font-family:var(--mono);color:var(--ema);text-align:center;">${safeText(m)}</div>
+    `).join('');
+    sg.dataset.rendered = '1';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity='1'; t.style.transform='translateY(0)';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.style.opacity='0'; t.style.transform='translateY(8px)'; }, 2200);
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('on'));
+  document.getElementById('page-' + id).classList.add('on');
+  if (btn) btn.classList.add('on');
+  const nb = document.getElementById('nb-' + id);
+  if (nb) nb.classList.add('on');
+  // sync sidebar
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('on'));
+}
+
+function toggleInt(chip) {
+  chip.classList.toggle('on');
+}
+
+function setQuery(q) {
+  document.getElementById('test-query').value = q;
+}
+
+function resetBuilder() {
+  document.getElementById('mesh-canvas').innerHTML = `<div class="mesh-empty"><div class="mesh-empty-icon">⚡</div><div style="font-size:20px;font-weight:700;color:var(--t2);margin-bottom:4px;">Generative Workflow Engine™</div><div class="mesh-empty-text">Configure your AI Employee on the left and click <strong>Build</strong> — GWE™ will auto-generate the agent mesh, recruit specialized agents, and connect your enterprise integrations.</div></div>`;
+  document.getElementById('mesh-status').textContent = 'Awaiting build...';
+  document.getElementById('mesh-status').className = 'tag t-a';
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('bb-steps').textContent = '0';
+  builtEmployee = null;
+  resetExec();
+}
+
+function resetExec() {
+  document.getElementById('exec-log').innerHTML = '<div class="exec-empty" id="exec-empty">Build an AI Employee first, then execute a query to see the agent mesh run in real time.</div>';
+}
+
+async function buildEmployee() {
+  const btn = document.getElementById('build-btn');
+  btn.disabled = true; btn.innerHTML = '<span>⚡</span> GWE™ building agent mesh...';
+
+  const dept = document.getElementById('f-dept').value;
+  const role = document.getElementById('f-role').value;
+  const problem = document.getElementById('f-problem').value;
+  const ints = [...document.querySelectorAll('.int-chip.on')].map(c => c.dataset.int);
+  const deploy = document.getElementById('f-deploy').value;
+
+  // Show building animation in canvas
+  const canvas = document.getElementById('mesh-canvas');
+  document.getElementById('mesh-status').textContent = 'GWE™ building...';
+  document.getElementById('mesh-status').className = 'tag t-a';
+
+  canvas.innerHTML = `<div style="text-align:center;padding:40px;color:var(--t3);font-family:var(--mono);font-size:12px;">
+    <div style="font-size:32px;margin-bottom:12px;animation:spin 1s linear infinite;display:inline-block;">⚡</div>
+    <div style="font-size:14px;font-weight:600;color:var(--t2);margin-bottom:6px;">GWE™ generating agent mesh...</div>
+    <div style="font-size:12px;color:var(--t3);">Recruiting agents · Configuring mesh · Connecting integrations</div>
+  </div>`;
+
+  try {
+    const res = await fetch('/api/build-employee', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, department: dept, problem, integrations: ints, securityLevel: deploy })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error('Build failed');
+    builtEmployee = data;
+    renderMesh(data);
+    document.getElementById('run-btn').disabled = false;
+    document.getElementById('bb-steps').textContent = data.agentMeshSize;
+    document.getElementById('bb-models').textContent = data.emaFusionModels.slice(0,2).join(', ') + '...';
+    document.getElementById('mesh-status').textContent = '✓ Agent mesh ready';
+    document.getElementById('mesh-status').className = 'tag t-g';
+    showToast(`✓ ${data.employeeName} built — ${data.agentMeshSize} agents deployed`);
+    // Update test chips based on department
+    updateTestChips(dept);
+  } catch(e) {
+    canvas.innerHTML = `<div style="padding:20px;color:var(--red);font-family:var(--mono);font-size:12px;">Build failed: ${e.message}. Running in offline demo mode...</div>`;
+    // Fallback: use hardcoded demo
+    runOfflineDemo(role, dept, problem, ints, deploy);
+  }
+
+  btn.disabled = false; btn.innerHTML = '<span>⚡</span> Build AI Employee with GWE™';
+}
+
+function runOfflineDemo(role, dept, problem, ints, deploy) {
+  // Generate demo data client-side when API unavailable
+  const agentsByDept = {
+    HR: ['intent_classifier','policy_retriever','leave_balance_validator','conflict_detector','approval_router','notification_dispatcher','calendar_integrator','audit_logger'],
+    Finance: ['invoice_parser','po_matcher','duplicate_detector','gl_coder','approval_router','erp_poster','compliance_checker','audit_logger'],
+    IT: ['ticket_classifier','knowledge_base_searcher','auto_responder','assignment_router','escalation_manager','slack_notifier','ticket_updater','audit_logger'],
+    Sales: ['lead_scorer','crm_updater','email_personalizer','meeting_scheduler','follow_up_tracker','pipeline_updater','notification_dispatcher','audit_logger'],
+    Legal: ['document_parser','clause_extractor','compliance_checker','risk_assessor','approval_router','redline_generator','notification_dispatcher','audit_logger'],
+    CustomerSupport: ['intent_classifier','knowledge_base_searcher','sentiment_analyzer','auto_responder','escalation_manager','ticket_updater','csat_tracker','audit_logger'],
+  };
+  const agents = agentsByDept[dept] || agentsByDept.HR;
+  const models = ['GPT-4o','Claude 3.5','Gemini Pro','Gemini Flash','GPT-4 Turbo'];
+  const workflowSteps = agents.map((a,i) => ({
+    step:i+1, agent:a, model:models[i%5],
+    modelReason:'EmaFusion™ auto-selected for optimal accuracy/cost',
+    inputFrom:i===0?'trigger':agents[i-1], outputTo:i===agents.length-1?'audit_trail':agents[i+1],
+    humanInLoop:a==='approval_router', piiRedaction:a.includes('classifier')||a.includes('parser'),
+  }));
+  const connectedApps = ints.map(name => ({ name, type:'Enterprise', protocol:'REST', auth:'OAuth2', actions:['read','write','query'] }));
+  const data = {
+    ok:true, employeeName:`Ema ${dept} AI Employee`, role, department:dept, problem,
+    deploymentMode: deploy === 'enterprise' ? 'Ema Enterprise Cloud (Single Tenant)' : 'Ema SaaS Cloud',
+    agentMeshSize:agents.length, workflowSteps, connectedApps,
+    emaFusionModels:[...new Set(models)], totalModels:100,
+    piiRedactionEnabled:true, piiFieldsProtected:['email','employee_id','salary','ssn'],
+    auditLogging:true, complianceStandards:['SOC 2 Type II','GDPR','HIPAA','ISO 27001'],
+    humanInLoopSteps:['approval_router'],
+    projections:{ automationRate:87, timeSaved:'4.2 hrs/employee/week', accuracy:99.1, csat:4.8 },
+    buildTimeMs:847, agentLibrarySize:100, integrationsAvailable:200, mcpEnabled:true, a2aEnabled:true,
+  };
+  builtEmployee = data;
+  renderMesh(data);
+  document.getElementById('run-btn').disabled = false;
+  document.getElementById('bb-steps').textContent = data.agentMeshSize;
+  document.getElementById('bb-models').textContent = 'GPT-4o, Claude 3.5...';
+  document.getElementById('mesh-status').textContent = '✓ Agent mesh ready';
+  document.getElementById('mesh-status').className = 'tag t-g';
+  showToast(`✓ ${data.employeeName} built — ${data.agentMeshSize} agents deployed`);
+  updateTestChips(dept);
+}
+
+function updateTestChips(dept) {
+  const chipsByDept = {
+    HR: ['Apply for 3 days sick leave next week','What is my leave balance?','I need 1 day WFH tomorrow'],
+    Finance: ['Process invoice INV-2024-8821 for ₹1,42,500','Approve PO for vendor Acme Corp'],
+    IT: ['Create ticket for VPN access issue','My laptop is running slow — need help'],
+    Sales: ['Update lead status for Acme Corp deal','Schedule follow-up call with TechStart'],
+    Legal: ['Review contract for supplier agreement','Check NDA compliance for new vendor'],
+    CustomerSupport: ['Escalate critical issue from Enterprise client','Check SLA breach for ticket TKT-8821'],
+  };
+  const chips = chipsByDept[dept] || chipsByDept.HR;
+  const tc = document.getElementById('test-chips');
+  tc.innerHTML = chips.map(c => `<span class="tc" onclick="setQuery('${c}')">${c.substring(0,30)}${c.length>30?'...':''}</span>`).join('');
+  if (chips[0]) document.getElementById('test-query').value = chips[0];
+}
+
+function renderMesh(data) {
+  const canvas = document.getElementById('mesh-canvas');
+  const deptColors = { HR:'#5B4FE8', Finance:'#0891B2', IT:'#D97706', Sales:'#16A34A', Legal:'#7C3AED', CustomerSupport:'#DC2626' };
+  const color = deptColors[data.department] || '#5B4FE8';
+
+  const stepsHtml = data.workflowSteps.map((s, i) => {
+    const isLast = i === data.workflowSteps.length - 1;
+    const dotBg = s.humanInLoop ? '#D97706' : s.piiRedaction ? '#DC2626' : color;
+    const tags = [
+      s.humanInLoop ? '<span class="as-tag t-a">human-in-loop</span>' : '',
+      s.piiRedaction ? '<span class="as-tag" style="background:var(--rd);color:var(--red);border:1px solid var(--rb);font-size:10px;padding:1px 6px;border-radius:3px;font-family:var(--mono);">PII-redact</span>' : '',
+      s.step === 1 ? '<span class="as-tag t-b">entry</span>' : '',
+      isLast ? '<span class="as-tag t-t">exit</span>' : '',
+    ].filter(Boolean).join('');
+
+    return `<div class="agent-step">
+      <div class="as-connector">
+        <div class="asc-dot" style="border-color:${dotBg};background:${dotBg}22;" id="dot-${i}"></div>
+        ${!isLast ? `<div class="asc-line" style="background:linear-gradient(${dotBg},${dotBg}44);"></div>` : ''}
+      </div>
+      <div class="as-card" id="ac-${i}" onclick="toggleStepDetail(${i})">
+        <div class="as-hd">
+          <span class="as-num">${String(s.step).padStart(2,'0')}</span>
+          <span class="as-name">${s.agent}</span>
+          <span class="as-model">${s.model}</span>
+        </div>
+        <div class="as-body">
+          <div class="as-tags">${tags}</div>
+          <div class="as-io" style="margin-left:auto;">← <span>${s.inputFrom}</span></div>
+        </div>
+        <div class="as-output" id="ao-${i}">
+          <div style="color:var(--t3);font-size:9.5px;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">EmaFusion™ routing</div>
+          <div style="margin-bottom:3px;"><span style="color:var(--ema);">model_selected:</span> ${s.model}</div>
+          <div style="margin-bottom:3px;"><span style="color:var(--teal);">reason:</span> ${s.modelReason}</div>
+          <div style="margin-bottom:3px;"><span style="color:var(--green);">output_to:</span> ${s.outputTo}</div>
+          ${s.humanInLoop ? `<div style="margin-top:4px;padding:4px 7px;background:var(--ad);border:1px solid var(--ab);border-radius:3px;color:var(--amber);font-size:10px;">⚠ Human approval required at this step</div>` : ''}
+          ${s.piiRedaction ? `<div style="margin-top:4px;padding:4px 7px;background:var(--rd);border:1px solid var(--rb);border-radius:3px;color:var(--red);font-size:10px;">🔒 PII redacted before LLM call</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const intHtml = data.connectedApps.map(app =>
+    `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:3px;background:var(--ema-dim);border:1px solid var(--ema-b);font-size:11px;font-family:var(--mono);color:var(--ema);">${app.name}</span>`
+  ).join(' ');
+
+  canvas.innerHTML = `
+    <div class="mesh-header">
+      <div class="mh-name">${data.employeeName}</div>
+      <div class="mh-meta">
+        <span class="mh-tag t-ema">GWE™ · ${data.agentMeshSize} agents</span>
+        <span class="mh-tag t-g">EmaFusion™ · ${data.emaFusionModels.length} models</span>
+        <span class="mh-tag t-b">${data.deploymentMode.split('(')[0].trim()}</span>
+        <span class="mh-tag t-p">${data.complianceStandards[0]}</span>
+        ${data.mcpEnabled ? '<span class="mh-tag t-t">MCP enabled</span>' : ''}
+      </div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+        <div style="background:rgba(255,255,255,0.6);border-radius:var(--rsm);padding:7px 10px;"><div style="font-size:9.5px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;">Automation Rate</div><div style="font-size:18px;font-weight:700;color:var(--green);">${data.projections.automationRate}%</div></div>
+        <div style="background:rgba(255,255,255,0.6);border-radius:var(--rsm);padding:7px 10px;"><div style="font-size:9.5px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;">Time Saved</div><div style="font-size:18px;font-weight:700;color:var(--ema);">${data.projections.timeSaved.split('/')[0]}</div></div>
+        <div style="background:rgba(255,255,255,0.6);border-radius:var(--rsm);padding:7px 10px;"><div style="font-size:9.5px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;">Accuracy</div><div style="font-size:18px;font-weight:700;color:var(--blue);">${data.projections.accuracy}%</div></div>
+        <div style="background:rgba(255,255,255,0.6);border-radius:var(--rsm);padding:7px 10px;"><div style="font-size:9.5px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;">CSAT</div><div style="font-size:18px;font-weight:700;color:var(--green);">${data.projections.csat}/5</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;"><div style="font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:6px;">Connected Integrations (${data.connectedApps.length})</div><div style="display:flex;gap:5px;flex-wrap:wrap;">${intHtml || '<span style="font-size:12px;color:var(--t3);font-style:italic;">No integrations selected</span>'}</div></div>
+
+    <div style="font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);margin-bottom:6px;">Agent Mesh · ${data.agentMeshSize} agents · Click any agent to inspect EmaFusion™ routing</div>
+    <div class="agent-flow">${stepsHtml}</div>
+  `;
+}
+
+function toggleStepDetail(i) {
+  const out = document.getElementById('ao-' + i);
+  const card = document.getElementById('ac-' + i);
+  const isOpen = out.classList.contains('show');
+  document.querySelectorAll('.as-output').forEach(o => o.classList.remove('show'));
+  document.querySelectorAll('.as-card').forEach(c => c.classList.remove('active'));
+  if (!isOpen) { out.classList.add('show'); card.classList.add('active'); }
+}
+
+async function runEmployee() {
+  if (!builtEmployee) { showToast('Build an AI Employee first'); return; }
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true; btn.textContent = 'Running...';
+  const query = document.getElementById('test-query').value;
+  const log = document.getElementById('exec-log');
+  log.innerHTML = '';
+  runCount++;
+  document.getElementById('bb-runs').textContent = runCount;
+
+  const steps = builtEmployee.workflowSteps.map(s => s.agent);
+
+  const addEl = html => {
+    const d = document.createElement('div'); d.innerHTML = html;
+    log.appendChild(d.firstElementChild || d);
+    log.scrollTop = log.scrollHeight;
+  };
+  const addTyping = () => {
+    const el = document.createElement('div'); el.id = 'typing'; el.className = 'typing';
+    el.innerHTML = '<div class="td3"></div><div class="td3"></div><div class="td3"></div><span style="margin-left:5px;">agent executing...</span>';
+    log.appendChild(el); log.scrollTop = log.scrollHeight;
+  };
+
+  addEl(`<div style="padding:8px 10px;background:var(--ema-dim);border:1px solid var(--ema-b);border-radius:var(--rsm);font-size:11.5px;color:var(--ema);margin-bottom:8px;font-family:var(--mono);">
+    ▶ ${builtEmployee.employeeName}<br>
+    <span style="color:var(--t3);">query: "${query.substring(0,60)}${query.length>60?'...':''}"</span>
+  </div>`);
+
+  // Try API first, fall back to client-side simulation
+  try {
+    const res = await fetch('/api/run-employee', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ department: builtEmployee.department, query, employeeName: builtEmployee.employeeName, steps })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      // Stream steps with delays
+      for (const step of data.executionTrace) {
+        addTyping();
+        await sleep(300 + Math.random() * 400);
+        document.getElementById('typing')?.remove();
+        renderExecStep(step, addEl);
+        // Highlight in mesh
+        const card = document.getElementById('ac-' + (step.step - 1));
+        if (card) { card.classList.remove('running'); card.classList.add('done'); }
+      }
+      renderOutcome(data, addEl);
+      document.getElementById('bb-latency').textContent = `${data.totalLatencyMs}ms`;
+    } else { throw new Error('API error'); }
+  } catch (e) {
+    // Full client-side simulation
+    await runClientSideExec(steps, query, addEl);
+  }
+
+  btn.disabled = false; btn.textContent = '▶ Execute AI Employee';
+}
+
+function renderExecStep(step, addEl) {
+  const colMap = { 'GPT-4o':'de', 'Claude 3.5':'db', 'Gemini Pro':'dt', 'Gemini Flash':'bg', 'GPT-4 Turbo':'da' };
+  const dotCol = colMap[step.model] || 'de';
+  const outEntries = Object.entries(step.output).slice(0, 3).map(([k,v]) =>
+    `<div class="kv"><span class="kl">${k}</span><span class="kv-val">${typeof v === 'object' ? JSON.stringify(v).substring(0,40) : String(v).substring(0,50)}</span><span class="badge ${step.status === 'success' ? 'bg' : 'ba'}">${step.status}</span></div>`
+  ).join('');
+
+  addEl(`<div class="es">
+    <div class="es-hd">
+      <div class="dot ${dotCol}"></div>
+      <span>${step.agent}</span>
+      <span style="margin-left:auto;color:var(--ema);font-size:9px;background:var(--ema-dim);padding:1px 6px;border-radius:3px;border:1px solid var(--ema-b);">${step.model}</span>
+      <span style="margin-left:5px;color:var(--t3);">${step.latencyMs}ms</span>
+    </div>
+    <div class="es-body">
+      ${step.piiRedacted ? `<div class="kv"><span class="kl">pii_status</span><span class="kv-val">Redacted before LLM call</span><span class="badge" style="background:var(--rd);color:var(--red);border:1px solid var(--rb);">🔒 secured</span></div>` : ''}
+      ${outEntries}
+    </div>
+  </div>`);
+}
+
+async function runClientSideExec(steps, query, addEl) {
+  const models = ['GPT-4o','Claude 3.5','Gemini Pro','Gemini Flash','GPT-4 Turbo'];
+  const sampleOutputs = {
+    intent_classifier:       { intent:'leave_request', confidence:0.97 },
+    policy_retriever:        { policies_found:3, top_policy:'HR-POL-2024-041' },
+    leave_balance_validator: { current_balance:8, requested:2, post_balance:6 },
+    conflict_detector:       { conflicts_found:0, team_coverage:'87%' },
+    approval_router:         { route:'auto_approve', reason:'Within policy' },
+    notification_dispatcher: { channels:['slack_dm','email'], sent:true },
+    calendar_integrator:     { event_created:true, type:'OOO' },
+    invoice_parser:          { vendor:'Acme Corp', amount:142500 },
+    po_matcher:              { match_found:true, variance:0 },
+    audit_logger:            { log_id:`AUD-${Math.floor(Math.random()*90000+10000)}`, encrypted:true },
+    ticket_classifier:       { category:'access_request', priority:'medium' },
+    auto_responder:          { response_drafted:true, tone:'professional' },
+  };
+
+  let totalMs = 0;
+  for (let i = 0; i < steps.length; i++) {
+    const el = document.createElement('div'); el.id = 'typing'; el.className = 'typing';
+    el.innerHTML = '<div class="td3"></div><div class="td3"></div><div class="td3"></div><span style="margin-left:5px;">agent executing...</span>';
+    document.getElementById('exec-log').appendChild(el);
+    document.getElementById('exec-log').scrollTop = 999999;
+    const ms = Math.round(80 + Math.random() * 300);
+    await sleep(ms + 200);
+    el.remove();
+    totalMs += ms;
+    const out = sampleOutputs[steps[i]] || { status:'completed', success:true };
+    renderExecStep({ step:i+1, agent:steps[i], model:models[i%5], latencyMs:ms, output:out, status:'success', piiRedacted:steps[i].includes('classifier')||steps[i].includes('parser') }, addEl);
+    const card = document.getElementById('ac-' + i);
+    if (card) { card.classList.remove('running'); card.classList.add('done'); }
+  }
+
+  renderOutcome({ totalLatencyMs:totalMs, auditTrailId:`TXN-${Date.now()}`, confidenceScore:0.97, piiFieldsRedacted:['employee_id','email'] }, addEl);
+  document.getElementById('bb-latency').textContent = `${totalMs}ms`;
+}
+
+function renderOutcome(data, addEl) {
+  addEl(`<div class="outcome">
+    <div class="oc-title">✓ Task completed autonomously — ${builtEmployee?.employeeName}</div>
+    <div class="oc-grid">
+      <div class="oc-item"><div class="ol">Outcome</div><div class="ov" style="color:var(--green);">Completed</div></div>
+      <div class="oc-item"><div class="ol">Total latency</div><div class="ov">${data.totalLatencyMs}ms</div></div>
+      <div class="oc-item"><div class="ol">Confidence</div><div class="ov" style="color:var(--green);">${((data.confidenceScore||0.97)*100).toFixed(0)}%</div></div>
+      <div class="oc-item"><div class="ol">Audit trail</div><div class="ov" style="font-size:11px;font-family:var(--mono);">${data.auditTrailId?.slice(-10)||'logged'}</div></div>
+      <div class="oc-item"><div class="ol">PII redacted</div><div class="ov" style="color:var(--green);">✓ ${(data.piiFieldsRedacted||[]).length} fields</div></div>
+      <div class="oc-item"><div class="ol">Human needed</div><div class="ov">None</div></div>
+    </div>
+    <div style="margin-top:7px;padding-top:6px;border-top:1px solid var(--gb);font-size:9.5px;font-family:var(--mono);color:var(--t3);">EmaFusion™ · GWE™ · Shreyash Janbandhu · github.com/shreyash200120</div>
+  </div>`);
+}
+
+// Auto-build on load after small delay
+renderStaticGrids();
+setTimeout(() => buildEmployee(), 800);
+</script>
+</body>
+</html>

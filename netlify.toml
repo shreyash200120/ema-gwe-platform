@@ -1,0 +1,23 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/build-employee"
+  to = "/.netlify/functions/build-employee"
+  status = 200
+
+[[redirects]]
+  from = "/api/run-employee"
+  to = "/.netlify/functions/run-employee"
+  status = 200
+
+[[redirects]]
+  from = "/api/build"
+  to = "/.netlify/functions/build"
+  status = 200
+
+[[redirects]]
+  from = "/api/run"
+  to = "/.netlify/functions/run"
+  status = 200
